@@ -26,7 +26,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         string maSPDangChon = "";               // "" = chưa chọn dòng nào
         string cheDo = "";                      // "them" / "sua" / "" (đang xem)
         string tenFileAnh = "";                 // tên file ảnh của sản phẩm đang nhập
-        string thuMucAnh = Path.Combine(Application.StartupPath, "HinhAnh"); // thư mục chứa ảnh
+        string thuMucAnh = Path.Combine(Application.StartupPath, "HinhAnh"); // thư mục chứa ảnh. Lấy đường dẫn thư mục hiện tại nơi file .exe của phần mềm đang chạy (thường là ...\bin\Debug\).
         private void Form1_Load(object sender, EventArgs e)
         {
             TaiDanhSachDanhMuc();
@@ -235,20 +235,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             HienThiAnh("");
         }
 
-        // Hiện ảnh sản phẩm từ thư mục HinhAnh lên PictureBox
-        private void HienThiAnh(string tenFile)
-        {
-            ptbAnhBia.ImageLocation = null;
-            ptbAnhBia.Image = null;
-            if (tenFile == "") return;
-
-            string duongDan = Path.Combine(thuMucAnh, tenFile);
-            if (File.Exists(duongDan))
-            {
-                ptbAnhBia.ImageLocation = duongDan;
-            }
-        }
-
+        
 
     
         private void txtTimKiemSp_TextChanged(object sender, EventArgs e)
@@ -281,6 +268,19 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             tenFileAnh = dong.Cells["HinhAnh"].Value.ToString();
             HienThiAnh(tenFileAnh);
         }
+        // Hiện ảnh sản phẩm từ thư mục HinhAnh lên PictureBox
+        private void HienThiAnh(string tenFile)
+        {
+            ptbAnhBia.ImageLocation = null;
+            ptbAnhBia.Image = null;
+            if (tenFile == "") return;
+
+            string duongDan = Path.Combine(thuMucAnh, tenFile);
+            if (File.Exists(duongDan))
+            {
+                ptbAnhBia.ImageLocation = duongDan;
+            }
+        }
 
         // Chọn ảnh bằng OpenFileDialog rồi chép vào thư mục HinhAnh
         private void btnThemAnh_Click(object sender, EventArgs e)
@@ -290,7 +290,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             try
             {
                 // Đặt tên mới theo thời gian để không trùng tên file cũ, giữ nguyên đuôi (.jpg/.png)
-                string tenMoi = "sp_" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(openFileDialog1.FileName);
+                string tenMoi = "sach_" + DateTime.Now.ToString("yyyyMMddHHmmss") + Path.GetExtension(openFileDialog1.FileName);
                 File.Copy(openFileDialog1.FileName, Path.Combine(thuMucAnh, tenMoi));
 
                 tenFileAnh = tenMoi;

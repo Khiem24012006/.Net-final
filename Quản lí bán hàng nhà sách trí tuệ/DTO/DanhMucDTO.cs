@@ -7,12 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-
 namespace DANH_MỤC_VÀ_SẢN_PHẨM.DTO
 {
-    
-
-
         public class DanhMucDTO
         {
             public string MaDM { get; set; }

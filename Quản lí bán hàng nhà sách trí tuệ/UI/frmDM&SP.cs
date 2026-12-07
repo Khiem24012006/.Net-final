@@ -1,17 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.SqlClient;
-using DANH_MỤC_VÀ_SẢN_PHẨM.DAL;
-using DANH_MỤC_VÀ_SẢN_PHẨM.DTO;
-using System.Threading;
-using System.Runtime.InteropServices;
+using DANH_MỤC_VÀ_SẢN_PHẨM.DTO ;
 using DANH_MỤC_VÀ_SẢN_PHẨM.BLL;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -31,7 +22,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         DanhMucDTO dmDTO=new DanhMucDTO();
         SanPhamBLL spBLL = new SanPhamBLL();
         DataTable bangSanPham;
-        DataTable bangDanhMuc;// giữ dữ liệu trong bộ nhớ để lọc bằng RowFilter
+        DataTable bangDanhMuc;
         string maSPDangChon = "";               // "" = chưa chọn dòng nào
         string cheDo = "";                      // "them" / "sua" / "" (đang xem)
         string tenFileAnh = "";                 // tên file ảnh của sản phẩm đang nhập
@@ -54,12 +45,10 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             }
 
             dgvDanhMuc.DataSource = dt;
-            bangDanhMuc = dt;
+            bangDanhMuc = dt;// giữ dữ liệu trong bộ nhớ để lọc bằng dataRow cho TaoDMTuBang
 
-            if (dgvDanhMuc.Columns.Contains("MaDM"))
-                dgvDanhMuc.Columns["MaDM"].HeaderText = "Mã danh mục";
-            if (dgvDanhMuc.Columns.Contains("TenDM"))
-                dgvDanhMuc.Columns["TenDM"].HeaderText = "Tên danh mục";
+            dgvDanhMuc.Columns["MaDM"].HeaderText = "Mã thể loại";
+             dgvDanhMuc.Columns["TenDM"].HeaderText = "Tên thể loại";
 
             DataTable dtSP = spBLL.LayDanhSach(out string errSP);
             lblTongDanhMuc.Text = dgvDanhMuc.Rows.Count.ToString();
@@ -79,7 +68,6 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
                     {
                         if (so > max) max = so;
                     }
-                
             }
             return "TL" + (max + 1).ToString("D2");
         }
@@ -120,22 +108,39 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             }
         }
         private void btnXoa_Click(object sender, EventArgs e)
-
         {
+            int tong = dgvDanhMuc.SelectedRows.Count;
+            if (tong == 0)
+            {
+                MessageBox.Show("Vui lòng chọn ít nhất một thể loại để xóa!", "Thông báo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            int tong = dgvDanhMuc.SelectedRows.Count, ok = 0;
+            if (MessageBox.Show($"Bạn có chắc chắn muốn xóa {tong} thể loại đã chọn không?",
+                    "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            int ok = 0;
             var loi = new List<string>();
+
             foreach (DataGridViewRow row in dgvDanhMuc.SelectedRows)
             {
+                if (row.IsNewRow) continue;
+
                 string maDM = row.Cells["MaDM"].Value?.ToString();
                 if (string.IsNullOrEmpty(maDM)) continue;
+
                 if (dmBLL.XoaDanhMuc(maDM, out string tb)) ok++;
                 else loi.Add(maDM + ": " + tb);
             }
-            string msg = $"Đã xóa {ok}/{tong} danh mục.";
+
+            string msg = $"Đã xóa {ok}/{tong} thể loại.";
             if (loi.Count > 0)
                 msg += "\n\nKhông xóa được:\n" + string.Join("\n", loi);
-            MessageBox.Show(msg);
+            MessageBox.Show(msg, "Thông báo", MessageBoxButtons.OK,
+                loi.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+
             TaiDanhSachDanhMuc();
             TaiTabSanPham();
         }
@@ -144,7 +149,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         {
             txtMaDM.Clear();
             txtTenDM.Clear();
-            //UpdateTongSanPham();
+            
             txtMaDM.Enabled = true;
             TaiDanhSachDanhMuc();
 
@@ -154,9 +159,9 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
 
-            if (bangDanhMuc == null) return;
+           
             // tránh lỗi khi gõ các ký tự đặc biệt: ' [ ] * %
-            string tuKhoa = Regex.Replace(txtTimKiem.Text.Trim(), @"[\[\]*%]", "[$0]").Replace("'", "''");
+            string tuKhoa = Regex.Replace(txtTimKiemTL.Text.Trim(), @"[\[\]*%]", "[$0]").Replace("'", "''");
             bangDanhMuc.DefaultView.RowFilter = "TenDM LIKE '%" + tuKhoa + "%' OR MaDM LIKE '%" + tuKhoa + "%'";
         }
 
@@ -198,7 +203,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             // Đặt tiêu đề cột và ẩn các cột không cần hiển thị
             dgvSach.Columns["MaSP"].HeaderText = "Mã sách";
             dgvSach.Columns["TenSP"].HeaderText = "Tên sách";
-            dgvSach.Columns["TenDM"].HeaderText = "Danh mục";
+            dgvSach.Columns["TenDM"].HeaderText = "Thể loại";
             dgvSach.Columns["DonGia"].HeaderText = "Đơn giá";
             dgvSach.Columns["SoLuong"].HeaderText = "Số lượng";
             dgvSach.Columns["MaDM"].Visible = false;
@@ -346,47 +351,54 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
 
         private void btnXoaSp_Click(object sender, EventArgs e)
         {
-            if (dgvSach.SelectedRows.Count == 0)
+            int tong = dgvSach.SelectedRows.Count;
+            if (tong == 0)
             {
-                MessageBox.Show("Vui lòng chọn ít nhất một sản phẩm để xóa!", "Thông báo",
+                MessageBox.Show("Vui lòng chọn ít nhất một sách để xóa!", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            int soLuongChon = dgvSach.SelectedRows.Count;
-            DialogResult dr = MessageBox.Show(
-                $"Bạn có chắc chắn muốn xóa sản phẩm đã chọn không?",
-                "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (dr == DialogResult.Yes)
+
+            if (MessageBox.Show($"Bạn có chắc chắn muốn xóa {tong} sách đã chọn không?",
+                    "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            int ok = 0;
+            var loi = new List<string>();
+
+            foreach (DataGridViewRow row in dgvSach.SelectedRows)
             {
-                int soLuongXoaThanhCong = 0;
+                if (row.IsNewRow) continue;
 
-                foreach (DataGridViewRow row in dgvSach.SelectedRows)
+                string maSP = row.Cells["MaSP"].Value?.ToString();
+                string tenAnh = row.Cells["HinhAnh"].Value?.ToString();
+                if (string.IsNullOrEmpty(maSP)) continue;
+
+                if (spBLL.XoaSanPham(maSP, out string tb))
                 {
-                    if (row.IsNewRow) continue;
+                    ok++;
 
-                    string maSP = row.Cells["MaSP"].Value?.ToString();
-                    string tenAnh = row.Cells["HinhAnh"].Value?.ToString();
-
-                    if (!string.IsNullOrEmpty(maSP) && spBLL.XoaSanPham(maSP, out string thongbao))
+                    // Chỉ xóa file ảnh khi đã xóa sách thành công
+                    if (!string.IsNullOrEmpty(tenAnh))
                     {
-                        soLuongXoaThanhCong++;
-
-                        // Xóa file ảnh cũ trong bin/Debug/HinhAnh để tránh rác ổ cứng
-                        if (!string.IsNullOrEmpty(tenAnh))
+                        string duongDanAnh = Path.Combine(thuMucAnh, tenAnh);
+                        if (File.Exists(duongDanAnh))
                         {
-                            string duongDanAnh = Path.Combine(Application.StartupPath, "HinhAnh", tenAnh);
-                            if (File.Exists(duongDanAnh))
-                            {
-                                try { File.Delete(duongDanAnh); } catch { }
-                            }
+                            try { File.Delete(duongDanAnh); } catch { }
                         }
-
                     }
                 }
-                MessageBox.Show($"Đã xóa thành công.",
-               "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                TaiTabSanPham();
+                else loi.Add(maSP + ": " + tb);
             }
+
+            string msg = $"Đã xóa {ok}/{tong} sách.";
+            if (loi.Count > 0)
+                msg += "\n\nKhông xóa được:\n" + string.Join("\n", loi);
+            MessageBox.Show(msg, "Thông báo", MessageBoxButtons.OK,
+                loi.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+
+            TaiTabSanPham();
+            LamMoiSanPham();
 
         }
         private void btnLuu_Click(object sender, EventArgs e)
@@ -424,9 +436,15 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
             LamMoiSanPham();
         }
 
+        
         private void txtTimKiemSp_Click(object sender, EventArgs e)
         {
             txtTimKiemSp.Text = "";
+        }
+
+        private void txtTimKiem_Click(object sender, EventArgs e)
+        {
+            txtTimKiemTL.Text = "";
         }
     }
 }

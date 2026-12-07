@@ -22,8 +22,8 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.BLL
             }
             catch (SqlException ex)
             {
-                if (ex.Number == 53 || ex.Number == 4060)
-                    errorMessage = "Không thể kết nối đến máy chủ SQL Server (Mr-khieem)!";
+                if (ex.Number == 53 || ex.Number == 4060)//53 — Không tìm thấy máy chủ ,4060 — Không mở được Database
+                    errorMessage = "Không thể kết nối đến máy chủ SQL Server!";
                 else
                     errorMessage = "Lỗi cơ sở dữ liệu khi tải danh mục: " + ex.Message;
                 return new DataTable();

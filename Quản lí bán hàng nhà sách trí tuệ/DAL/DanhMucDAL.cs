@@ -26,11 +26,11 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.DAL
             using (SqlConnection conn = KETNOIDB.TaoKetNoi())
             {
                 conn.Open();
-                string sql = "INSERT INTO TheLoai (MaTL, TenTL) VALUES (@MaDM, @TenDM)";
+                string sql = "INSERT INTO TheLoai (MaTL, TenTL) VALUES (@MaTL, @TenTL)";
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add("@MaDM", SqlDbType.VarChar, 20).Value = dm.MaDM;
-                    cmd.Parameters.Add("@TenDM", SqlDbType.NVarChar, 100).Value = dm.TenDM;
+                    cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 20).Value = dm.MaDM;
+                    cmd.Parameters.Add("@TenTL", SqlDbType.NVarChar, 100).Value = dm.TenDM;
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }
@@ -42,11 +42,11 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.DAL
             using (SqlConnection conn = KETNOIDB.TaoKetNoi())
             {
                 conn.Open();
-                string sql = "UPDATE TheLoai SET TenTL = @TenDM WHERE MaTL = @MaTL";
+                string sql = "UPDATE TheLoai SET TenTL = @TenTL WHERE MaTL = @MaTL";
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
                     cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 10).Value = dm.MaDM.Trim();
-                    cmd.Parameters.Add("@TenDM", SqlDbType.NVarChar, 100).Value = dm.TenDM.Trim();
+                    cmd.Parameters.Add("@TenTL", SqlDbType.NVarChar, 100).Value = dm.TenDM.Trim();
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }

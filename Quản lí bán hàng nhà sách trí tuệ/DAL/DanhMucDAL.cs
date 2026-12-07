@@ -45,7 +45,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.DAL
                 string sql = "UPDATE TheLoai SET TenTL = @TenTL WHERE MaTL = @MaTL";
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 10).Value = dm.MaDM.Trim();
+                    cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 20).Value = dm.MaDM.Trim();
                     cmd.Parameters.Add("@TenTL", SqlDbType.NVarChar, 100).Value = dm.TenDM.Trim();
                     return cmd.ExecuteNonQuery() > 0;
                 }
@@ -62,7 +62,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.DAL
                 string sql = "DELETE FROM TheLoai WHERE MaTL = @MaTL";
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 10).Value = maDM.Trim();
+                    cmd.Parameters.Add("@MaTL", SqlDbType.VarChar, 20).Value = maDM.Trim();
                     return cmd.ExecuteNonQuery() > 0;
                 }
             }

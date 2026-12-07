@@ -23,7 +23,8 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         SanPhamBLL spBLL = new SanPhamBLL();
         DataTable bangSanPham;
         DataTable bangDanhMuc;
-        string maSPDangChon = "";               // "" = chưa chọn dòng nào
+        string maSPDangChon = "";
+        string maDMDangChon = "";
         string cheDo = "";                      // "them" / "sua" / "" (đang xem)
         string tenFileAnh = "";                 // tên file ảnh của sản phẩm đang nhập
         string thuMucAnh = Path.Combine(Application.StartupPath, "HinhAnh"); // thư mục chứa ảnh. Lấy đường dẫn thư mục hiện tại nơi file .exe của phần mềm đang chạy (thường là ...\bin\Debug\).
@@ -91,10 +92,17 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         }
         private void btnSua_Click(object sender, EventArgs e)
         {
+            if (maDMDangChon == "")
+            {
+                MessageBox.Show("Hãy chọn một thể loại trong bảng trước khi sửa.");
+                return;
+            }
             dmDTO.MaDM = txtMaDM.Text.Trim();
             dmDTO.TenDM = txtTenDM.Text.Trim();
             string thongbao;
+            
 
+            
             if (dmBLL.SuaDM(dmDTO, out thongbao))
             {
                 MessageBox.Show(thongbao);
@@ -159,7 +167,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
 
-           
+            if (bangDanhMuc == null) return;
             // tránh lỗi khi gõ các ký tự đặc biệt: ' [ ] * %
             string tuKhoa = Regex.Replace(txtTimKiemTL.Text.Trim(), @"[\[\]*%]", "[$0]").Replace("'", "''");
             bangDanhMuc.DefaultView.RowFilter = "TenDM LIKE '%" + tuKhoa + "%' OR MaDM LIKE '%" + tuKhoa + "%'";
@@ -168,7 +176,7 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
         private void dgvDanhMuc_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
-
+            maDMDangChon = txtMaDM.Text;
             DataGridViewRow row = dgvDanhMuc.Rows[e.RowIndex];
             if (row.IsNewRow) return; // Bỏ qua dòng trống cuối bảng
 
@@ -428,23 +436,12 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM
                 LamMoiSanPham();            // cheDo = "", xóa ô nhập
                
             }
-            
+
             
         }
         private void btnLoad_Click(object sender, EventArgs e)
         {
             LamMoiSanPham();
-        }
-
-        
-        private void txtTimKiemSp_Click(object sender, EventArgs e)
-        {
-            txtTimKiemSp.Text = "";
-        }
-
-        private void txtTimKiem_Click(object sender, EventArgs e)
-        {
-            txtTimKiemTL.Text = "";
         }
     }
 }

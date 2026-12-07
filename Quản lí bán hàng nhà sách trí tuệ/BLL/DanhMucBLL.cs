@@ -84,14 +84,14 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.BLL
             {
                 if(dmDAL.XoaDanhMuc(maDM))
                 {
-                    thongbao = "Xóa danh mục thành công";
+                    thongbao = "Xóa thể loại thành công";
                     return true;
                 }
-                thongbao = "Xóa danh mục thất bại";
+                thongbao = "Xóa thể loại thất bại";
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
-                thongbao = "Danh mục đang có sản phẩm, không thể xóa.";
+                thongbao = "Thể loại đang có sản phẩm, không thể xóa.";
             }
             catch (Exception ex) { thongbao = BaoLoi(ex, maDM); }
             return false;
@@ -99,11 +99,11 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.BLL
         private string KiemTra(DanhMucDTO dm)
         {
             if (string.IsNullOrWhiteSpace(dm.MaDM) || string.IsNullOrWhiteSpace(dm.TenDM))
-                return "Mã danh mục và tên danh mục không được để trống.";
-            if (dm.MaDM.Length > 10)
-                return "Mã danh mục không được vượt quá 10 ký tự.";
+                return "Mã thể loại và tên thể loại không được để trống.";
+            if (dm.MaDM.Length > 20)
+                return "Mã thể loại không được vượt quá 20 ký tự.";
             if (dm.TenDM.Length > 100)
-                return "Tên danh mục không được vượt quá 100 ký tự.";
+                return "Tên thể loại không được vượt quá 100 ký tự.";
             return null;
         }
         private string BaoLoi(Exception ex, string maDM)
@@ -113,11 +113,11 @@ namespace DANH_MỤC_VÀ_SẢN_PHẨM.BLL
                 return "Lỗi hệ thống: " + ex.Message;
 
             if (sqlEx.Number == 2627 || sqlEx.Number == 2601)
-                return $"Mã danh mục '{maDM}' đã tồn tại, vui lòng nhập mã khác!";
+                return $"Mã thể loại '{maDM}' đã tồn tại, vui lòng nhập mã khác!";
             if (sqlEx.Number == 547)
-                return "Danh mục đã chọn không tồn tại.";
+                return "Thể loại đã chọn không tồn tại.";
             if (sqlEx.Number == 53 || sqlEx.Number == 4060)
-                return "Không thể kết nối đến máy chủ SQL Server (Mr-khieem)!";
+                return "Không thể kết nối đến máy chủ SQL Server !";
             return "Lỗi cơ sở dữ liệu: " + ex.Message;
         }
     }

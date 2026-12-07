@@ -242,7 +242,6 @@
             this.txtTimKiemTL.Size = new System.Drawing.Size(697, 15);
             this.txtTimKiemTL.TabIndex = 6;
             this.txtTimKiemTL.Text = "Tìm kiếm";
-            this.txtTimKiemTL.Click += new System.EventHandler(this.txtTimKiem_Click);
             this.txtTimKiemTL.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // pictureBox1
@@ -610,7 +609,6 @@
             this.txtTimKiemSp.Size = new System.Drawing.Size(376, 26);
             this.txtTimKiemSp.TabIndex = 15;
             this.txtTimKiemSp.Text = "Tìm kiếm";
-            this.txtTimKiemSp.Click += new System.EventHandler(this.txtTimKiemSp_Click);
             this.txtTimKiemSp.TextChanged += new System.EventHandler(this.txtTimKiemSp_TextChanged);
             // 
             // btnThemSP
